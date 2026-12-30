@@ -1872,6 +1872,7 @@ async function ghAccounts(cfg) { const { data, sha } = await ghRead(cfg, GH_DIR 
 async function ghSignup(email, nom, mdp) {
   const cfg = sync.ghCfg; email = (email || '').trim().toLowerCase();
   if (!email || !mdp) { sync.authErr = 'E-mail et mot de passe requis.'; render(); return; }
+  if (String(mdp).length < 8) { sync.authErr = 'Le mot de passe doit faire au moins 8 caractères.'; render(); return; }
   sync.authBusy = true; sync.authErr = ''; render();
   try {
     const { list, sha } = await ghAccounts(cfg);
