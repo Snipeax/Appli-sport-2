@@ -1984,7 +1984,6 @@ async function ghSaveSetup(cfg) {
 function vGhSetup() {
   const c = sync.ghCfg || {};
   return '<section class="login gh"><div class="lg-logo">' + I.lift + '</div><h1>' + esc(APP_NAME) + '</h1>' +
-    '<p>Configuration unique du stockage GitHub. Tes données et celles de ton binôme seront enregistrées dans <b>ton dépôt privé</b>.</p>' +
     '<form class="ghform">' +
     '<label class="fld">Propriétaire (ton pseudo GitHub)<input name="owner" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(c.owner || '') + '" placeholder="ex. mathilde"></label>' +
     '<label class="fld">Dépôt (repository)<input name="repo" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(c.repo || '') + '" placeholder="ex. carnet-muscu"></label>' +
@@ -1993,7 +1992,6 @@ function vGhSetup() {
     (sync.authErr ? '<p class="small bad-t" role="alert">' + esc(sync.authErr) + '</p>' : '') +
     '<button type="button" class="btn primary lg-btn" data-act="ghSetup"' + (sync.authBusy ? ' disabled' : '') + '>' + (sync.authBusy ? 'Vérification…' : 'Valider la configuration') + '</button>' +
     '</form>' +
-    '<p class="small muted">Le token reste sur cet appareil. Il sert de clé pour lire/écrire dans le dépôt — ce n’est pas un mot de passe de compte.</p>' +
     '</section>';
 }
 function vGhLogin() {
