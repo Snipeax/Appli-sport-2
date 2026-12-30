@@ -2003,7 +2003,6 @@ function vGhLogin() {
     '<label class="fld">E-mail<input name="email" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="toi@exemple.fr"></label>' +
     (sync.ghTab === 'signup' ? '<label class="fld">Nom affiché<input name="nom" placeholder="Mathilde"></label>' : '') +
     '<label class="fld">Mot de passe<input name="mdp" type="password" placeholder="••••••"></label>' +
-    (sync.ghTab === 'signup' ? '<p class="small muted" style="margin:0">Pas de sécurité ici : n’utilise pas un mot de passe que tu emploies ailleurs.</p>' : '') +
     (sync.authErr ? '<p class="small bad-t" role="alert">' + esc(sync.authErr) + '</p>' : '') +
     '<button type="button" class="btn primary lg-btn" data-act="' + (sync.ghTab === 'signup' ? 'ghSignup' : 'ghLogin') + '"' + (sync.authBusy ? ' disabled' : '') + '>' + (sync.authBusy ? '…' : (sync.ghTab === 'signup' ? 'Créer mon compte' : 'Se connecter')) + '</button>' +
     '</form>' +
