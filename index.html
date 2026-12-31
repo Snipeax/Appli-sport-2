@@ -24,9 +24,9 @@
 --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--r:22px;--glass:rgba(18,14,15,.78)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:140px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(640px 420px at 92% -6%,rgba(229,56,59,.2),transparent 66%),radial-gradient(520px 420px at -12% 40%,rgba(229,56,59,.06),transparent 70%)}
-body.timing{padding-bottom:calc(186px + env(safe-area-inset-bottom))}
+body.timing{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
@@ -161,7 +161,7 @@ body.gate nav.tabs,body.gate #syncBtn,body.gate header.top .iconbtn{display:none
 .prow .tag{align-self:start;justify-self:end}
 .prow .sub{grid-column:1/-1;font-size:14px;color:var(--ink2)}
 /* séance */
-.sess-head{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:15;margin:-18px -16px 16px;padding:12px 16px 12px;background:rgba(10,8,8,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.sess-head{position:sticky;top:calc(124px + env(safe-area-inset-top));z-index:15;margin:-18px -16px 16px;padding:12px 16px 12px;background:rgba(10,8,8,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .sess-head .row{flex-wrap:nowrap}
 .sess-head h2{font-style:italic;font-weight:800;font-size:30px;display:flex;align-items:center;gap:8px}
 .clock{font-family:var(--cond);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -299,7 +299,7 @@ details.more[open] summary{display:none}
 .dvr .dvv{font-family:var(--cond);font-weight:700;font-size:17px;text-align:right;white-space:nowrap}
 @media(max-width:420px){.dvr{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 4.2em;gap:8px}.ovn{font-size:34px}}
 /* minuteur */
-.timer{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:25;max-width:736px;margin:0 auto;border-radius:22px;overflow:hidden;background:rgba(34,20,21,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,92,95,.28);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;max-width:736px;margin:0 auto;border-radius:22px;overflow:hidden;background:rgba(34,20,21,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,92,95,.28);box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .timer .wrap{display:flex;align-items:center;gap:8px;height:68px;padding:0 10px 0 16px}
 .timer .tt{flex:1;min-width:0;line-height:1.05}
 .timer .tv{font-family:var(--cond);font-weight:800;font-style:italic;font-size:34px;font-variant-numeric:tabular-nums;line-height:1}
@@ -309,7 +309,7 @@ details.more[open] summary{display:none}
 .timer .btn{min-height:44px;background:rgba(255,255,255,.08);color:#fff;padding:0 12px;border-radius:12px}
 .timer .btn.go{background:var(--grad)}
 /* onglets flottants */
-.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:736px;margin:0 auto;border-radius:26px;background:rgba(24,18,19,.86);-webkit-backdrop-filter:saturate(1.5) blur(20px);backdrop-filter:saturate(1.5) blur(20px);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.tabs{position:sticky;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:30;max-width:736px;margin:0 auto;border-radius:26px;background:rgba(24,18,19,.86);-webkit-backdrop-filter:saturate(1.5) blur(20px);backdrop-filter:saturate(1.5) blur(20px);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:66px;padding:5px;gap:0}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--ink2);font-family:var(--cond);font-weight:600;font-size:13.5px;border-radius:20px;position:relative;transition:background .2s,color .2s;padding:0 2px}
 .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -513,13 +513,13 @@ textarea.dump{width:100%;min-height:220px;border:0;border-radius:14px;background
 .sprog{margin-top:7px;font-size:12px;gap:8px}
 .sprog .tr{height:5px}
 /* --- barre d'onglets compacte, collee en bas --- */
-.tabs{bottom:0;left:0;right:0;max-width:none;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+.tabs{top:calc(62px + env(safe-area-inset-top));left:0;right:0;max-width:none;border-radius:0 0 18px 18px;border-left:0;border-right:0;border-top:0;padding-bottom:0}body.gate .tabs{display:none}
 .tabs .wrap{height:54px;padding:4px;max-width:760px;margin:0 auto}
 .tabs a{font-size:12px;border-radius:14px;gap:1px}
 .tabs a svg{width:20px;height:20px}
 .tabs a .dot{top:5px}
-body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-body.timing{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.timing{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .login.gh{gap:14px}
 .ghform{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;text-align:left;margin:0 auto}
 .ghform .fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2);font-weight:600}
@@ -527,6 +527,39 @@ body.timing{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
 .lg-seg{display:flex;gap:6px;background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:4px;max-width:340px;margin:0 auto 4px}
 .lg-seg button{flex:1;border:0;background:transparent;color:var(--ink2);font:700 14px var(--cond);padding:8px;border-radius:10px;cursor:pointer}
 .lg-seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pcell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--fill);cursor:pointer}
+.pcell img{width:100%;height:100%;object-fit:cover;display:block}
+.pcell img.miss{object-fit:contain;opacity:.4}
+.pcell .pdate{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:600 10px var(--cond);padding:12px 6px 4px;text-align:left}
+.photofull{display:flex;flex-direction:column;gap:12px}
+.photofull img{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000}
+.pf-meta{text-align:center;color:var(--ink2);font-size:13px}
+.btn.danger{background:#3a1416;color:#ff8a8d;border-color:#5a1f22}
+.phcard .btn{gap:8px}
+.coachmini{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px}
+.coachmini>svg{width:30px;height:30px;color:var(--accent-hi);flex:none}
+.coachmini .cm-name{font:700 17px var(--cond)}
+.coachmini .cm-sub{font-size:13px}
+.coachc{margin-top:12px}
+.cc-h{display:flex;align-items:center;gap:10px}
+.cc-ava{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:800 18px var(--cond);flex:none}
+.cc-name{font:700 18px var(--cond)}
+.cc-sub{font-size:12.5px}
+.cc-live{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--line2)}
+.cc-livehd{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-size:15px}
+.cc-dot{width:9px;height:9px;border-radius:50%;background:var(--accent-hi);box-shadow:0 0 10px var(--accent-hi);animation:ccpulse 1.4s infinite}
+@keyframes ccpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.cc-liveinfo{margin-top:6px;font-size:14px;line-height:1.5}
+.cc-tags{margin-top:10px}
+.cc-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font:600 12.5px var(--cond)}
+.cc-tag svg{width:14px;height:14px}
+.cc-tag.ok{background:var(--ok-soft);color:var(--ok)}
+.cc-tag.off{background:var(--fill);color:var(--ink2)}
+.cc-last{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.cc-lab{font:600 11px var(--cond);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.cc-li{display:flex;gap:8px;font-size:13.5px;padding:3px 0}
+.cc-li .cc-d{min-width:92px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -537,10 +570,10 @@ body.timing{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
   <button class="iconbtn round" data-act="go" data-to="rapports" aria-label="Rapports et exports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></button>
   <button class="iconbtn round" data-act="go" data-to="parametres" aria-label="Paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
+<nav class="tabs" aria-label="Navigation"><div class="wrap" id="tabs"></div></nav>
 <div class="demo" id="demoBar" hidden><div class="wrap"><span>Mode démo : données fictives, rien n’est enregistré.</span><button class="btn sm" data-act="demoOff">Quitter</button></div></div>
 <main class="wrap" id="view" aria-live="polite"></main>
 <div class="timer" id="timer" hidden><div class="prog" id="tprog"></div><div class="wrap"></div></div>
-<nav class="tabs" aria-label="Navigation"><div class="wrap" id="tabs"></div></nav>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1006,7 +1039,7 @@ var Core = (function () {
       if (!Array.isArray(o.variants)) o.variants = (DEFAULT_VARIANTS[k] || []).filter((q) => q !== o.equipment).map((q) => mkVariant(q, q));
       return [k, o];
     }));
-    return { updatedAt: c.updatedAt || 0, programStamp: c.programStamp || null, exercises: ex, templates: c.templates && Object.keys(c.templates).length ? c.templates : defaultTemplates(), settings: Object.assign(defaultSettings(), c.settings || {}), changelog: Array.isArray(c.changelog) ? c.changelog : [], extraDays: c.extraDays && typeof c.extraDays === 'object' && !Array.isArray(c.extraDays) ? c.extraDays : {}, planMoves: c.planMoves && typeof c.planMoves === 'object' && !Array.isArray(c.planMoves) ? c.planMoves : {} };
+    return { updatedAt: c.updatedAt || 0, programStamp: c.programStamp || null, exercises: ex, templates: c.templates && Object.keys(c.templates).length ? c.templates : defaultTemplates(), settings: Object.assign(defaultSettings(), c.settings || {}), changelog: Array.isArray(c.changelog) ? c.changelog : [], extraDays: c.extraDays && typeof c.extraDays === 'object' && !Array.isArray(c.extraDays) ? c.extraDays : {}, planMoves: c.planMoves && typeof c.planMoves === 'object' && !Array.isArray(c.planMoves) ? c.planMoves : {}, photos: Array.isArray(c.photos) ? c.photos : [] };
   }
 
   /* Tant qu'aucune séance n'est enregistrée, un compte reprend automatiquement la dernière version du programme intégré (utile pendant la mise au point du programme d'un proche). On ne touche jamais au programme par défaut ni à un compte qui a des séances. */
@@ -1728,11 +1761,14 @@ const APP_SHORT = (typeof window !== 'undefined' && window.__CARNET_SHORT) || 'C
 /* Comptes Google : seulement dans la version autonome (hors Claude) quand firebase-config.js est rempli. */
 const FBCONF = (() => { try { const c = window.FIREBASE_CONFIG; return !window.claude && c && c.apiKey && c.projectId && !/^(COLLE|REMPLACE)/i.test(String(c.apiKey)) ? c : null; } catch (e) { return null; } })();
 const ACCT_KEY = LS_KEY + '.compte', ANON_KEY = LS_KEY + '.sansCompte';
-const ROUTES = ['accueil', 'seance', 'programme', 'historique', 'progres', 'profil', 'rapports', 'parametres'];
+const ROUTES = ['accueil', 'seance', 'programme', 'historique', 'progres', 'profil', 'photos', 'coach', 'rapports', 'parametres'];
 
 /* ---------- icônes ---------- */
 const sv = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 const I = {
+  camera: sv('<path d="M3 9a2 2 0 0 1 2-2h2l1.2-1.6a1 1 0 0 1 .8-.4h6a1 1 0 0 1 .8.4L17 7h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.2"/>'),
+  refresh: sv('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v5h-5"/>'),
+  people: sv('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5"/><path d="M16.5 5.6a3 3 0 0 1 0 5.6"/><path d="M18 15.2c2 .6 3.5 2.1 3.5 4.8"/>'),
   home: sv('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
   lift: sv('<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'),
   cal: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
@@ -1883,6 +1919,7 @@ async function ghSignup(email, nom, mdp) {
     sync.ghNeedLogin = false; sync.ghSha = null;
     real = C.emptyStore(); S = real; saveLocal();
     sync.dirty = new Set(['config']);
+    sync.accounts = list; sync.isOwner = !!(list[0] && list[0].id === sync.acct);
     sync.authBusy = false;
     await ghFlush(); // crée le fichier de données du compte
     setSync('ok', 'Sauvegardé'); render();
@@ -1899,6 +1936,7 @@ async function ghLogin(email, mdp) {
     sync.ghNeedLogin = false; sync.ghSha = null;
     real = loadLocal(); S = real;
     sync.authBusy = false;
+    await ghRoster();
     await ghPull(); render();
   } catch (e) { sync.authBusy = false; sync.authErr = ghErrText(e); render(); }
 }
@@ -1968,6 +2006,7 @@ async function initGithub() {
   }
   if (!sync.acct) { sync.ghNeedLogin = true; setSync('local', 'Connexion'); render(); return; }
   real = loadLocal(); S = real;
+  await ghRoster();
   await ghPull(); render();
 }
 async function ghSaveSetup(cfg) {
@@ -2013,6 +2052,137 @@ function ghGate() {
   if (sync.ghNeedSetup) return vGhSetup();
   if (sync.ghNeedLogin || !sync.acct) return vGhLogin();
   return '';
+}
+
+/* ---------- Photos de progression (stockées dans le dépôt GitHub) ---------- */
+let photoCache = {};
+async function ghWriteRaw(cfg, path, b64, sha, msg) {
+  const body = { message: msg || 'photo', content: b64, branch: cfg.branch || 'main' };
+  if (sha) body.sha = sha;
+  let r = await ghApi(cfg, path, { method: 'PUT', body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) { const cur = await ghRead(cfg, path); if (cur.sha) body.sha = cur.sha; r = await ghApi(cfg, path, { method: 'PUT', body: JSON.stringify(body) }); }
+  if (r.status === 401 || r.status === 403) throw { code: 'denied' };
+  if (!r.ok) throw { code: 'unavailable', status: r.status };
+  const j = await r.json(); return j.content ? j.content.sha : null;
+}
+async function ghFetchPhoto(path) {
+  if (photoCache[path]) return photoCache[path];
+  const r = await ghApi(sync.ghCfg, path + '?ref=' + encodeURIComponent(sync.ghCfg.branch || 'main'));
+  if (!r.ok) throw { code: r.status };
+  const j = await r.json();
+  const durl = 'data:image/jpeg;base64,' + String(j.content || '').replace(/\s/g, '');
+  photoCache[path] = durl; return durl;
+}
+function resizeImage(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const sc = Math.min(1, max / Math.max(w, h)); w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      const durl = cv.toDataURL('image/jpeg', 0.82); res({ b64: durl.split(',')[1], durl: durl, w: w, h: h });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej({ code: 'img' }); };
+    img.src = url;
+  });
+}
+async function ghAddPhoto(file) {
+  if (!sync.ghCfg || !sync.acct) return;
+  if (!/^image\//.test(file.type || '')) { toast('Choisis une image'); return; }
+  toast('Compression…');
+  let im; try { im = await resizeImage(file, 1280); } catch (e) { toast('Image illisible'); return; }
+  const id = ghUid('ph'), path = GH_DIR + '/photos/' + sync.acct + '/' + id + '.jpg';
+  setSync('pending', 'Envoi photo…');
+  try {
+    await ghWriteRaw(sync.ghCfg, path, im.b64, null, 'photo progression');
+    photoCache[path] = im.durl;
+    const list = S.config.photos || (S.config.photos = []);
+    list.unshift({ id: id, path: path, date: new Date().toISOString(), note: '' });
+    persist(['config']); toast('Photo ajoutée'); render();
+  } catch (e) { setSync('err', 'Erreur'); toast(ghErrText(e)); render(); }
+}
+async function ghDeletePhoto(id) {
+  const list = S.config.photos || [], p = list.find((x) => x.id === id); if (!p) return;
+  if (!(await ask('Supprimer cette photo ?', '<p>Elle sera retirée de la galerie et de ton dépôt.</p>', 'Supprimer', true))) return;
+  try { const cur = await ghRead(sync.ghCfg, p.path); if (cur.sha) await ghApi(sync.ghCfg, p.path, { method: 'DELETE', body: JSON.stringify({ message: 'suppr photo', sha: cur.sha, branch: sync.ghCfg.branch || 'main' }) }); } catch (e) {}
+  S.config.photos = list.filter((x) => x.id !== id); delete photoCache[p.path]; persist(['config']); closeSheet(); toast('Photo supprimée'); render();
+}
+function openPhoto(id) {
+  const p = (S.config.photos || []).find((x) => x.id === id); if (!p) return;
+  const src = photoCache[p.path] || '';
+  openSheet('<div class="photofull"><img src="' + src + '" alt=""><div class="pf-meta">' + esc(fmtDate(p.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</div><div class="acts"><button type="button" class="btn" data-m="close">Fermer</button><button type="button" class="btn danger" data-m="del">Supprimer</button></div></div>', { acts: { del: () => ghDeletePhoto(id) } });
+  if (!photoCache[p.path]) ghFetchPhoto(p.path).then((d) => { const im = sheet.querySelector('.photofull img'); if (im) im.src = d; }).catch(() => {});
+}
+function vPhotos() {
+  let h = '<div class="view-head"><h1>Photos de progression</h1></div>';
+  if (sync.backend !== 'github' || !sync.acct) return h + '<div class="card empty"><div class="ico">' + I.info + '</div><h3>Compte requis</h3><p>Connecte-toi pour enregistrer tes photos dans ton dépôt.</p></div>';
+  h += '<div class="card"><button class="btn primary" data-act="addPhoto">' + I.camera + ' Ajouter une photo</button><p class="tiny muted" style="margin:8px 0 0">Les photos sont réduites puis enregistrées dans ton dépôt privé (carnet-data), visibles aussi par ton binôme.</p></div>';
+  const list = (S.config.photos || []).slice();
+  if (!list.length) h += '<div class="card empty"><div class="ico">' + I.camera + '</div><h3>Aucune photo</h3><p>Ajoute ta première photo de progression.</p></div>';
+  else {
+    h += '<div class="pgrid">' + list.map((p) => '<button type="button" class="pcell" data-act="photoOpen" data-id="' + esc(p.id) + '"><img data-path="' + esc(p.path) + '" alt="photo"><span class="pdate">' + esc(fmtDate(p.date)) + '</span></button>').join('') + '</div>';
+    after.push(() => { document.querySelectorAll('.pcell img[data-path]').forEach((im) => { const path = im.dataset.path; if (photoCache[path]) { im.src = photoCache[path]; return; } ghFetchPhoto(path).then((d) => { im.src = d; }).catch(() => { im.classList.add('miss'); }); }); });
+  }
+  return h;
+}
+
+/* ---------- Suivi coach (réservé au compte propriétaire = 1er compte) ---------- */
+let coachData = {}, coachLoading = false, coachTimer = null;
+async function ghRoster() {
+  try { const { list } = await ghAccounts(sync.ghCfg); sync.accounts = list; sync.isOwner = !!(list[0] && list[0].id === sync.acct); return list; }
+  catch (e) { return sync.accounts || []; }
+}
+function coachStop() { if (coachTimer) { clearInterval(coachTimer); coachTimer = null; } }
+function coachPollStart() { coachStop(); coachTimer = setInterval(() => { if (ui.route !== 'coach') { coachStop(); return; } coachLoad(); }, 20000); }
+async function coachLoad() {
+  if (coachLoading || !sync.isOwner || sync.backend !== 'github') return;
+  coachLoading = true;
+  const roster = (sync.accounts || []).filter((a) => a.id !== sync.acct);
+  try {
+    await Promise.all(roster.map(async (a) => {
+      try { const { data } = await ghRead(sync.ghCfg, GH_DIR + '/' + a.id + '.json'); coachData[a.id] = data || { empty: true }; }
+      catch (e) { coachData[a.id] = { err: true }; }
+    }));
+  } finally { coachLoading = false; }
+  if (ui.route === 'coach') render();
+}
+function ccWork(s) { return (s.entries || []).reduce((a, e) => a + (e.sets || []).filter((x) => x.completed && x.setType !== 'warmup').length, 0); }
+function ccSameDay(iso) { try { return C.ymd(new Date(iso)) === C.ymd(new Date()); } catch (e) { return false; } }
+function vCoach() {
+  let h = '<div class="view-head"><h1>Suivi coach</h1><button class="btn sm" data-act="coachRefresh">' + I.refresh + ' Rafraîchir</button></div>';
+  if (!sync.isOwner) return h + '<div class="card empty"><div class="ico">' + I.info + '</div><h3>Réservé au coach</h3><p>Cet espace n’est accessible que depuis le compte propriétaire (le premier compte créé).</p></div>';
+  const roster = (sync.accounts || []).filter((a) => a.id !== sync.acct);
+  if (!roster.length) return h + '<div class="card empty"><div class="ico">' + I.people + '</div><h3>Aucun élève</h3><p>Les autres comptes créés dans le dépôt apparaîtront ici automatiquement.</p></div>';
+  h += '<p class="small muted" style="margin:-4px 0 12px">Mise à jour automatique tant que cette page reste ouverte. Une séance en cours s’actualise avec quelques secondes de décalage, au rythme où l’élève valide ses séries.</p>';
+  for (const a of roster) {
+    const d = coachData[a.id];
+    const name = esc(a.nom || a.email || 'Élève'), initiale = esc((a.nom || a.email || '?').slice(0, 1).toUpperCase());
+    h += '<div class="card coachc"><div class="cc-h"><div class="cc-ava">' + initiale + '</div><div class="grow"><div class="cc-name">' + name + '</div><div class="cc-sub muted">' + esc(a.email || '') + '</div></div></div>';
+    if (!d) { h += '<p class="small muted" style="margin:8px 0 0">Chargement…</p></div>'; continue; }
+    if (d.err) { h += '<p class="small bad-t" style="margin:8px 0 0">Données illisibles pour le moment — réessaie.</p></div>'; continue; }
+    const sessions = d.sessions || {};
+    const arr = Object.values(sessions).filter((s) => s && !s.deleted);
+    const live = arr.find((s) => s.status === 'in_progress');
+    const done = arr.filter((s) => s.status === 'completed').sort((x, y) => Date.parse(y.dateTimeStarted) - Date.parse(x.dateTimeStarted));
+    const todayDone = done.find((s) => ccSameDay(s.dateTimeStarted));
+    if (live) {
+      const nv = ccWork(live);
+      let cur = (live.entries || []).find((e) => (e.sets || []).some((x) => !x.completed && x.setType !== 'warmup'));
+      if (!cur) { const wd = (live.entries || []).filter((e) => (e.sets || []).some((x) => x.completed && x.setType !== 'warmup')); cur = wd[wd.length - 1]; }
+      h += '<div class="cc-live"><div class="cc-livehd"><span class="cc-dot"></span><b>En séance</b> · ' + esc(live.templateName) + '</div><div class="cc-liveinfo">' + (cur ? 'Exercice en cours : <b>' + esc(cur.exerciseNameSnapshot) + '</b>' : 'Mise en place…') + '<br>' + nv + ' série' + (nv > 1 ? 's' : '') + ' de travail validée' + (nv > 1 ? 's' : '') + ' · depuis ' + fmtTime(live.dateTimeStarted) + '</div></div>';
+    } else {
+      h += '<div class="cc-tags"><span class="cc-tag ' + (todayDone ? 'ok' : 'off') + '">' + (todayDone ? I.check + ' Séance du jour faite' : 'Pas de séance en cours') + '</span></div>';
+      if (todayDone) h += '<p class="small" style="margin:8px 0 0">Aujourd’hui : <b>' + esc(todayDone.templateName) + '</b>' + (todayDone.durationSeconds ? ' · ' + fmtDur(todayDone.durationSeconds) : '') + ' · ' + ccWork(todayDone) + ' séries</p>';
+      else h += '<p class="small muted" style="margin:8px 0 0">Aujourd’hui : aucune séance enregistrée.</p>';
+    }
+    if (done.length) h += '<div class="cc-last"><div class="cc-lab muted">Dernières séances</div>' + done.slice(0, 3).map((s) => '<div class="cc-li"><span class="cc-d">' + esc(fmtDate(s.dateTimeStarted)) + '</span><span class="grow">' + esc(s.templateName) + '</span><span class="muted">' + ccWork(s) + ' s.</span></div>').join('') + '</div>';
+    else if (!live) h += '<p class="small muted" style="margin:6px 0 0">Aucune séance terminée pour l’instant.</p>';
+    h += '</div>';
+  }
+  after.push(() => { if (roster.some((a) => !coachData[a.id])) coachLoad(); coachPollStart(); });
+  return h;
 }
 
 async function initCaps() {
@@ -2477,6 +2647,7 @@ function vProfile() {
   const gm = C.gamifyMuscles(S);
   const r = g.rank;
   let h = '<div class="view-head"><h1>Profil</h1>' + (isDemo() ? '<span class="tag warn">démo</span>' : '') + '</div>';
+  h += '<div class="card phcard" style="padding:0"><button class="btn" style="width:100%;justify-content:flex-start;border:0" data-act="go" data-to="photos">' + I.camera + ' Photos de progression ' + I.chev + '</button></div>';
   h += '<div class="card rankhero" style="--rc:' + r.c1 + ';--rc2:' + r.c2 + '"><div class="rh-top">' + rankEmblem(r, 88) + '<div class="rh-info"><div class="rh-name">' + esc(r.name) + '</div>'
     + (g.next ? '<div class="rh-sub">Prochain : ' + esc(g.next.name) + '</div>' : '<div class="rh-sub">Rang maximum \u2014 ' + I.trophy + '</div>')
     + '<div class="rh-xp">' + (g.trainedCount ? 'Moyenne de ' + g.trainedCount + ' muscle' + (g.trainedCount > 1 ? 's' : '') + (g.next ? ' \u00b7 ' + Math.round(g.pct * 100) + ' % vers ' + esc(g.next.name) : '') : 'Aucun muscle entra\u00een\u00e9 pour l\u2019instant') + '</div></div></div>'
@@ -2543,6 +2714,7 @@ function vHome() {
   { const g = C.gamify(S); const r = g.rank; h += '<button class="card rankmini" data-act="go" data-to="profil" style="--rc:' + r.c1 + ';--rc2:' + r.c2 + '">' + rankEmblem(r, 52) + '<div class="rm-main"><div class="rm-name">' + esc(r.name) + '</div>' + (g.next ? '<div class="xpbar sm"><b style="width:' + (g.pct * 100).toFixed(1) + '%"></b></div><div class="rm-xp">' + (g.trainedCount ? 'Moyenne de ' + g.trainedCount + ' muscle' + (g.trainedCount > 1 ? 's' : '') : 'Valide une série pour classer tes muscles') + ' · ' + Math.round(g.pct * 100) + ' % vers ' + esc(g.next.name) + '</div>' : '<div class="rm-xp">Rang maximum atteint</div>') + '</div>' + I.chev.replace('<svg', '<svg class="chev"') + '</button>';
   }
 
+  if (sync.isOwner) h += '<button class="card coachmini" data-act="go" data-to="coach">' + I.people + '<div class="grow"><div class="cm-name">Suivi coach</div><div class="cm-sub muted">Voir les séances de tes élèves en direct</div></div>' + I.chev.replace('<svg', '<svg class="chev"') + '</button>';
   if (!all.length) return h + '<div class="card empty"><div class="ico">' + I.lift + '</div><h3>Aucune séance enregistrée</h3><p style="margin:0 0 8px">Démarre ta première séance : tes charges de référence s’affichent comme repères sous chaque exercice, et rien n’est compté tant que tu ne valides pas une série.</p><p class="small" style="margin:0">Pour voir l’appli remplie, active le mode démo dans les paramètres (données fictives, séparées des tiennes).</p></div>';
   const month = all.filter((s) => { const d = new Date(s.dateTimeStarted); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
   const last30 = all.filter((s) => Date.parse(s.dateTimeStarted) >= +C.addDays(t0, -29) && s.durationSeconds);
@@ -4005,6 +4177,9 @@ const ACT = {
   ghTab: (b) => { sync.ghTab = b.dataset.t; sync.authErr = ''; render(); },
   ghReconf: () => { sync.ghNeedSetup = true; sync.authErr = ''; render(); },
   ghLogout: () => ghLogout(),
+  addPhoto: () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { if (inp.files && inp.files[0]) ghAddPhoto(inp.files[0]); }; inp.click(); },
+  photoOpen: (b) => openPhoto(b.dataset.id),
+  coachRefresh: () => { ghRoster().then(() => { coachData = {}; coachLoad(); }); },
   start: (b) => startSession(b.dataset.t || null),
   dismissDone: () => { ui.justFinished = null; render(); },
   recover: () => { Object.assign(ui, { justFinished: null, histId: null, editId: null, progEx: null, progEdit: null }); if (!modal.hidden) closeSheet(true); go('accueil'); },
@@ -4121,7 +4296,7 @@ $('#view').addEventListener('keydown', (e) => {
 });
 $('#view').addEventListener('focusin', (e) => { if (e.target.matches('.set input')) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
 
-const VIEWS = { accueil: vHome, seance: vSession, programme: vProgram, historique: vHistory, progres: vProgress, profil: vProfile, rapports: vReports, parametres: vSettings };
+const VIEWS = { accueil: vHome, seance: vSession, programme: vProgram, historique: vHistory, progres: vProgress, profil: vProfile, photos: vPhotos, coach: vCoach, rapports: vReports, parametres: vSettings };
 try { document.title = APP_NAME; var _b = document.querySelector('.brand b'); if (_b) _b.textContent = APP_SHORT; } catch (e) {}
 route();
 initCaps();
