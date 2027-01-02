@@ -2550,6 +2550,7 @@ function route() {
   const h = location.hash.slice(1);
   const r = ROUTES.includes(h) ? h : 'accueil';
   if (r !== ui.route) { if (r !== 'seance') ui.preview = null; ui.route = r; window.scrollTo(0, 0); }
+  if (_updatePending && canReloadSafely()) { location.reload(); return; }
   render();
 }
 window.addEventListener('hashchange', route);
@@ -4328,6 +4329,29 @@ $('#view').addEventListener('focusin', (e) => { if (e.target.matches('.set input
 
 const VIEWS = { accueil: vHome, seance: vSession, programme: vProgram, historique: vHistory, progres: vProgress, profil: vProfile, photos: vPhotos, coach: vCoach, rapports: vReports, parametres: vSettings };
 try { document.title = APP_NAME; var _b = document.querySelector('.brand b'); if (_b) _b.textContent = APP_SHORT; } catch (e) {}
+/* ---- Mise à jour auto : recharge seulement quand une nouvelle version est en ligne, et à un moment sûr ---- */
+const BUILD_ID = '2027-01-02a';
+let _ver0 = null, _updatePending = false;
+function canReloadSafely() {
+  try {
+    if (!modal.hidden) return false;
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if (sync.busy || (sync.dirty && sync.dirty.size)) return false;
+    if (typeof liveSession === 'function' && liveSession()) return false;
+    return true;
+  } catch (e) { return false; }
+}
+async function checkUpdate() {
+  try {
+    let tag = null;
+    try { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); tag = r.headers.get('etag') || r.headers.get('last-modified'); } catch (e) {}
+    if (!tag) { try { const r = await fetch(location.pathname, { cache: 'no-store' }); const t = await r.text(); const m = t.match(/BUILD_ID = '([^']+)'/); tag = m ? m[1] : null; } catch (e) {} }
+    if (tag) { if (_ver0 == null) _ver0 = tag; else if (tag !== _ver0) _updatePending = true; }
+  } catch (e) {}
+  if (_updatePending && canReloadSafely()) location.reload();
+}
+if (!window.claude && !FBCONF) { setInterval(checkUpdate, 5 * 60 * 1000); setTimeout(checkUpdate, 20000); }
 route();
 initCaps();
 }
