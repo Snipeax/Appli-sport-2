@@ -1863,12 +1863,14 @@ function fixProgram() {
    Pas de sécurité : usage privé entre personnes de confiance.
    ============================================================ */
 const GH_CFG_KEY = LS_KEY + '.github';
+const LOGIN_TS_KEY = LS_KEY + '.loginAt';
+const SESSION_MS = 24 * 3600 * 1000; // reconnexion requise chaque jour
 const GH_DIR = 'carnet-data';
 function ghCfgLoad() { try { const o = JSON.parse(localStorage.getItem(GH_CFG_KEY) || 'null'); return o && o.owner && o.repo && o.token ? o : null; } catch (e) { return null; } }
 function ghCfgSave(c) { try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(c)); } catch (e) {} }
 function ghCfgClear() { try { localStorage.removeItem(GH_CFG_KEY); } catch (e) {} }
 const GH_DEFAULT = { owner: 'Snipeax', repo: 'Appli-sport', branch: 'main', token: '' };
-try { if (!window.claude && !FBCONF && localStorage.getItem(LS_KEY + '.reset2') !== '1') { localStorage.removeItem(GH_CFG_KEY); localStorage.removeItem(ACCT_KEY); localStorage.setItem(LS_KEY + '.reset2', '1'); } } catch (e) {}
+try { if (!window.claude && !FBCONF && localStorage.getItem(LS_KEY + '.reset2') !== '1') { localStorage.removeItem(GH_CFG_KEY); localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LOGIN_TS_KEY); localStorage.setItem(LS_KEY + '.reset2', '1'); } } catch (e) {}
 const GHCFG = (!window.claude && !FBCONF) ? (ghCfgLoad() || Object.assign({}, GH_DEFAULT)) : null;
 const b64e = (s) => btoa(unescape(encodeURIComponent(s)));
 const b64d = (b) => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ''))));
@@ -1891,11 +1893,12 @@ async function ghRead(cfg, path) {
   return { data, sha: j.sha };
 }
 // écrit un fichier JSON ; retente une fois si conflit de sha
-async function ghWrite(cfg, path, obj, sha, msg) {
+async function ghWrite(cfg, path, obj, sha, msg, noRetry) {
   const body = { message: msg || ('carnet ' + new Date().toISOString()), content: b64e(JSON.stringify(obj, null, 1)), branch: cfg.branch || 'main' };
   if (sha) body.sha = sha;
   let r = await ghApi(cfg, path, { method: 'PUT', body: JSON.stringify(body) });
-  if (r.status === 409 || r.status === 422) { // sha périmé : on relit et on réécrit
+  if (r.status === 409 || r.status === 422) { // sha périmé
+    if (noRetry) throw { code: 'conflict' };
     const cur = await ghRead(cfg, path); body.sha = cur.sha || undefined; if (!body.sha) delete body.sha;
     r = await ghApi(cfg, path, { method: 'PUT', body: JSON.stringify(body) });
   }
@@ -1907,21 +1910,44 @@ async function ghWrite(cfg, path, obj, sha, msg) {
 
 // --- comptes ---
 async function ghAccounts(cfg) { const { data, sha } = await ghRead(cfg, GH_DIR + '/comptes.json'); return { list: Array.isArray(data) ? data : [], sha }; }
+async function ghAppendAccount(cfg, account) {
+  for (let i = 0; i < 5; i++) {
+    const { list, sha } = await ghAccounts(cfg);
+    const existing = list.find((a) => (a.email || '').toLowerCase() === (account.email || '').toLowerCase());
+    if (existing) return { dup: true, account: existing, list };
+    const next = list.concat([account]);
+    try { await ghWrite(cfg, GH_DIR + '/comptes.json', next, sha, 'nouveau compte ' + account.email, true); return { dup: false, list: next }; }
+    catch (e) { if (e && e.code === 'conflict' && i < 4) continue; throw e; }
+  }
+  throw { code: 'conflict' };
+}
+async function ghVerifyAccount() {
+  try {
+    const { list, sha } = await ghAccounts(sync.ghCfg);
+    sync.accounts = list; sync.isOwner = !!(list[0] && list[0].id === sync.acct);
+    if (sync.acct && sha != null && !list.some((a) => a.id === sync.acct)) {
+      try { localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LOGIN_TS_KEY); } catch (e) {}
+      sync.acct = null; sync.ghNeedLogin = true; sync.authErr = 'Compte introuvable dans le dépôt — reconnecte-toi.';
+      return false;
+    }
+    return true;
+  } catch (e) { return true; }
+}
 async function ghSignup(email, nom, mdp) {
   const cfg = sync.ghCfg; email = (email || '').trim().toLowerCase();
   if (!email || !mdp) { sync.authErr = 'E-mail et mot de passe requis.'; render(); return; }
   if (String(mdp).length < 8) { sync.authErr = 'Le mot de passe doit faire au moins 8 caractères.'; render(); return; }
   sync.authBusy = true; sync.authErr = ''; render();
   try {
-    const { list, sha } = await ghAccounts(cfg);
-    if (list.some((a) => (a.email || '').toLowerCase() === email)) { sync.authBusy = false; sync.authErr = 'Un compte existe déjà avec cet e-mail. Connecte-toi.'; render(); return; }
-    const id = ghUid('c'); list.push({ id, email, nom: (nom || '').trim() || email.split('@')[0], mdp: String(mdp), cree: new Date().toISOString() });
-    await ghWrite(cfg, GH_DIR + '/comptes.json', list, sha, 'nouveau compte ' + email);
-    sync.acct = id; try { localStorage.setItem(ACCT_KEY, id); } catch (e) {}
+    const id = ghUid('c');
+    const account = { id, email, nom: (nom || '').trim() || email.split('@')[0], mdp: String(mdp), cree: new Date().toISOString() };
+    const res = await ghAppendAccount(cfg, account);
+    if (res.dup) { sync.authBusy = false; sync.authErr = 'Un compte existe déjà avec cet e-mail. Connecte-toi.'; render(); return; }
+    sync.acct = id; try { localStorage.setItem(ACCT_KEY, id); localStorage.setItem(LOGIN_TS_KEY, String(Date.now())); } catch (e) {}
     sync.ghNeedLogin = false; sync.ghSha = null;
     real = C.emptyStore(); S = real; saveLocal();
     sync.dirty = new Set(['config']);
-    sync.accounts = list; sync.isOwner = !!(list[0] && list[0].id === sync.acct);
+    sync.accounts = res.list; sync.isOwner = !!(res.list[0] && res.list[0].id === sync.acct);
     sync.authBusy = false;
     await ghFlush(); // crée le fichier de données du compte
     setSync('ok', 'Sauvegardé'); render();
@@ -1934,7 +1960,7 @@ async function ghLogin(email, mdp) {
     const { list } = await ghAccounts(cfg);
     const a = list.find((x) => (x.email || '').toLowerCase() === email && String(x.mdp) === String(mdp));
     if (!a) { sync.authBusy = false; sync.authErr = 'E-mail ou mot de passe incorrect.'; render(); return; }
-    sync.acct = a.id; try { localStorage.setItem(ACCT_KEY, a.id); } catch (e) {}
+    sync.acct = a.id; try { localStorage.setItem(ACCT_KEY, a.id); localStorage.setItem(LOGIN_TS_KEY, String(Date.now())); } catch (e) {}
     sync.ghNeedLogin = false; sync.ghSha = null;
     real = loadLocal(); S = real;
     sync.authBusy = false;
@@ -1943,7 +1969,7 @@ async function ghLogin(email, mdp) {
   } catch (e) { sync.authBusy = false; sync.authErr = ghErrText(e); render(); }
 }
 function ghLogout() {
-  try { localStorage.removeItem(ACCT_KEY); } catch (e) {}
+  try { localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LOGIN_TS_KEY); } catch (e) {}
   sync.acct = null; sync.ghNeedLogin = true; sync.ghSha = null; sync.dirty = new Set();
   real = C.emptyStore(); S = real; render();
 }
@@ -2007,8 +2033,13 @@ async function initGithub() {
     sync.ghNeedSetup = true; sync.ghCfg = cfg; sync.authErr = ghErrText(e); setSync('err', 'Config'); render(); return;
   }
   if (!sync.acct) { sync.ghNeedLogin = true; setSync('local', 'Connexion'); render(); return; }
+  try {
+    const ts = +localStorage.getItem(LOGIN_TS_KEY) || 0;
+    if (!ts) localStorage.setItem(LOGIN_TS_KEY, String(Date.now()));
+    else if (Date.now() - ts > SESSION_MS) { localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LOGIN_TS_KEY); sync.acct = null; sync.ghNeedLogin = true; sync.authErr = 'Session expirée — reconnecte-toi.'; setSync('local', 'Connexion'); render(); return; }
+  } catch (e) {}
   real = loadLocal(); S = real;
-  await ghRoster();
+  if (!(await ghVerifyAccount())) { setSync('local', 'Connexion'); render(); return; }
   await ghPull(); render();
 }
 async function ghSaveSetup(cfg) {
