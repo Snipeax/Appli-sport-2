@@ -1871,7 +1871,7 @@ function ghCfgSave(c) { try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(c)
 function ghCfgClear() { try { localStorage.removeItem(GH_CFG_KEY); } catch (e) {} }
 const GH_DEFAULT = { owner: 'Snipeax', repo: 'Appli-sport', branch: 'main', token: '' };
 try { if (!window.claude && !FBCONF && localStorage.getItem(LS_KEY + '.reset2') !== '1') { localStorage.removeItem(GH_CFG_KEY); localStorage.removeItem(ACCT_KEY); localStorage.removeItem(LOGIN_TS_KEY); localStorage.setItem(LS_KEY + '.reset2', '1'); } } catch (e) {}
-const GHCFG = (!window.claude && !FBCONF) ? (ghCfgLoad() || Object.assign({}, GH_DEFAULT)) : null;
+const GHCFG = (!window.claude && !FBCONF) ? Object.assign({}, GH_DEFAULT, { token: (ghCfgLoad() || {}).token || '' }) : null;
 const b64e = (s) => btoa(unescape(encodeURIComponent(s)));
 const b64d = (b) => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ''))));
 function ghUid(p) { return (p || 'u') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -2055,15 +2055,12 @@ async function ghSaveSetup(cfg) {
 
 // --- écrans (gate) ---
 function vGhSetup() {
-  const c = sync.ghCfg || {};
   return '<section class="login gh"><div class="lg-logo">' + I.lift + '</div><h1>' + esc(APP_NAME) + '</h1>' +
+    '<p class="small muted" style="max-width:340px;margin:0 auto 4px;text-align:center">Connexion au dépôt <b>' + esc(GH_DEFAULT.owner) + '/' + esc(GH_DEFAULT.repo) + '</b>. Colle ton token d’accès (il reste sur cet appareil).</p>' +
     '<form class="ghform">' +
-    '<label class="fld">Propriétaire (ton pseudo GitHub)<input name="owner" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(c.owner || '') + '" placeholder="ex. mathilde"></label>' +
-    '<label class="fld">Dépôt (repository)<input name="repo" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(c.repo || '') + '" placeholder="ex. carnet-muscu"></label>' +
-    '<label class="fld">Branche<input name="branch" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(c.branch || 'main') + '" placeholder="main"></label>' +
     '<label class="fld">Token d’accès (fine-grained, droit « Contents » lecture/écriture)<input name="token" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>' +
     (sync.authErr ? '<p class="small bad-t" role="alert">' + esc(sync.authErr) + '</p>' : '') +
-    '<button type="button" class="btn primary lg-btn" data-act="ghSetup"' + (sync.authBusy ? ' disabled' : '') + '>' + (sync.authBusy ? 'Vérification…' : 'Valider la configuration') + '</button>' +
+    '<button type="button" class="btn primary lg-btn" data-act="ghSetup"' + (sync.authBusy ? ' disabled' : '') + '>' + (sync.authBusy ? 'Vérification…' : 'Connecter') + '</button>' +
     '</form>' +
     '</section>';
 }
@@ -4204,7 +4201,7 @@ async function wipe() {
 /* ---------- événements ---------- */
 const ACT = {
   go: (b) => go(b.dataset.to),
-  ghSetup: () => { const v = $('#view'), g = (n) => v.querySelector('[name=' + n + ']'); ghSaveSetup({ owner: g('owner').value.trim(), repo: g('repo').value.trim(), branch: g('branch').value.trim() || 'main', token: g('token').value.trim() }); },
+  ghSetup: () => { const v = $('#view'), g = (n) => v.querySelector('[name=' + n + ']'); ghSaveSetup({ owner: GH_DEFAULT.owner, repo: GH_DEFAULT.repo, branch: GH_DEFAULT.branch, token: g('token').value.trim() }); },
   ghSignup: () => { const v = $('#view'), g = (n) => v.querySelector('[name=' + n + ']'); ghSignup(g('email').value, g('nom') ? g('nom').value : '', g('mdp').value); },
   ghLogin: () => { const v = $('#view'), g = (n) => v.querySelector('[name=' + n + ']'); ghLogin(g('email').value, g('mdp').value); },
   ghTab: (b) => { sync.ghTab = b.dataset.t; sync.authErr = ''; render(); },
