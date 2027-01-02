@@ -1911,12 +1911,15 @@ async function ghWrite(cfg, path, obj, sha, msg, noRetry) {
 // --- comptes ---
 async function ghAccounts(cfg) { const { data, sha } = await ghRead(cfg, GH_DIR + '/comptes.json'); return { list: Array.isArray(data) ? data : [], sha }; }
 async function ghAppendAccount(cfg, account) {
+  const path = GH_DIR + '/comptes.json';
   for (let i = 0; i < 5; i++) {
-    const { list, sha } = await ghAccounts(cfg);
+    const { data, sha } = await ghRead(cfg, path);
+    if (data == null && sha != null) throw { code: 'corrupt' };
+    const list = Array.isArray(data) ? data : [];
     const existing = list.find((a) => (a.email || '').toLowerCase() === (account.email || '').toLowerCase());
     if (existing) return { dup: true, account: existing, list };
     const next = list.concat([account]);
-    try { await ghWrite(cfg, GH_DIR + '/comptes.json', next, sha, 'nouveau compte ' + account.email, true); return { dup: false, list: next }; }
+    try { await ghWrite(cfg, path, next, sha, 'nouveau compte ' + account.email, true); return { dup: false, list: next }; }
     catch (e) { if (e && e.code === 'conflict' && i < 4) continue; throw e; }
   }
   throw { code: 'conflict' };
@@ -1977,6 +1980,8 @@ function ghErrText(e) {
   const c = e && e.code;
   if (c === 'denied') return 'Accès refusé par GitHub : vérifie le token (droits « Contents : lecture/écriture » sur le dépôt).';
   if (c === 'unavailable') return 'GitHub ne répond pas (dépôt introuvable ou hors ligne). Réessaie.';
+  if (c === 'corrupt') return 'Le fichier des comptes est illisible sur GitHub : création annulée pour ne rien écraser. Vérifie comptes.json.';
+  if (c === 'conflict') return 'Trop d’écritures en même temps. Réessaie dans un instant.';
   return 'Erreur : ' + (c || (e && e.message) || 'inconnue') + '.';
 }
 
@@ -2165,7 +2170,7 @@ async function ghRoster() {
   catch (e) { return sync.accounts || []; }
 }
 function coachStop() { if (coachTimer) { clearInterval(coachTimer); coachTimer = null; } }
-function coachPollStart() { coachStop(); coachTimer = setInterval(() => { if (ui.route !== 'coach') { coachStop(); return; } coachLoad(); }, 20000); }
+function coachPollStart() { if (coachTimer) return; coachTimer = setInterval(() => { if (ui.route !== 'coach') { coachStop(); return; } ghRoster().then(coachLoad); }, 20000); }
 async function coachLoad() {
   if (coachLoading || !sync.isOwner || sync.backend !== 'github') return;
   coachLoading = true;
@@ -2184,6 +2189,7 @@ function vCoach() {
   let h = '<div class="view-head"><h1>Suivi coach</h1><button class="btn sm" data-act="coachRefresh">' + I.refresh + ' Rafraîchir</button></div>';
   if (!sync.isOwner) return h + '<div class="card empty"><div class="ico">' + I.info + '</div><h3>Réservé au coach</h3><p>Cet espace n’est accessible que depuis le compte propriétaire (le premier compte créé).</p></div>';
   const roster = (sync.accounts || []).filter((a) => a.id !== sync.acct);
+  after.push(coachPollStart);
   if (!roster.length) return h + '<div class="card empty"><div class="ico">' + I.people + '</div><h3>Aucun élève</h3><p>Les autres comptes créés dans le dépôt apparaîtront ici automatiquement.</p></div>';
   h += '<p class="small muted" style="margin:-4px 0 12px">Mise à jour automatique tant que cette page reste ouverte. Une séance en cours s’actualise avec quelques secondes de décalage, au rythme où l’élève valide ses séries.</p>';
   for (const a of roster) {
