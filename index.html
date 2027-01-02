@@ -1867,7 +1867,9 @@ const GH_DIR = 'carnet-data';
 function ghCfgLoad() { try { const o = JSON.parse(localStorage.getItem(GH_CFG_KEY) || 'null'); return o && o.owner && o.repo && o.token ? o : null; } catch (e) { return null; } }
 function ghCfgSave(c) { try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(c)); } catch (e) {} }
 function ghCfgClear() { try { localStorage.removeItem(GH_CFG_KEY); } catch (e) {} }
-const GHCFG = (!window.claude && !FBCONF) ? ghCfgLoad() : null;
+const GH_DEFAULT = { owner: 'Snipeax', repo: 'Appli-sport', branch: 'main', token: '' };
+try { if (!window.claude && !FBCONF && localStorage.getItem(LS_KEY + '.reset2') !== '1') { localStorage.removeItem(GH_CFG_KEY); localStorage.removeItem(ACCT_KEY); localStorage.setItem(LS_KEY + '.reset2', '1'); } } catch (e) {}
+const GHCFG = (!window.claude && !FBCONF) ? (ghCfgLoad() || Object.assign({}, GH_DEFAULT)) : null;
 const b64e = (s) => btoa(unescape(encodeURIComponent(s)));
 const b64d = (b) => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ''))));
 function ghUid(p) { return (p || 'u') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1996,7 +1998,7 @@ async function ghFlush() {
 // --- init + vérification de la config ---
 async function initGithub() {
   const cfg = GHCFG; sync.backend = 'github'; sync.ghCfg = cfg;
-  if (!cfg) { sync.ghNeedSetup = true; setSync('local', 'Config requise'); render(); return; }
+  if (!cfg || !cfg.token) { sync.ghNeedSetup = true; setSync('local', 'Config requise'); render(); return; }
   try { sync.acct = localStorage.getItem(ACCT_KEY) || null; } catch (e) {}
   // vérifie le dépôt/token
   try {
