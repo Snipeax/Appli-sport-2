@@ -1737,7 +1737,31 @@ var Core = (function () {
     return R;
   }
 
-  return { GROUPS, EQUIPMENT, SET_TYPES, DAYS, ID_RE, CATALOG, catalogExercise, gamify, gamifyMuscles, RANKS, clone, uid, num, emptyStore, maybeReseed, PROGRAM_STAMP, defaultSettings, defaultExercises, defaultTemplates, normalizeConfig, dayStart, addDays, isoWd, weekStart, ymd, parseYmd, fmtNum, validateSet, isWork, setVolume, entryVolume, sessionVolume, sessionWorkSets, e1rm, topSet, bestE1rmOf, norm, planDay, weekPlan, planSwap, BASE_DEFAULTS, DEFAULT_VARIANTS, mkVariant, variantName, exVariants, findVariant, incrementFor, baseKg, loadOf, perfOf, rirFill, bestPerfOf, entryPerf, isAddedEntry, fatigueOf, entryPerfAt, softenDelta, levelOf, variantKey, variantLabel, sessionsList, exerciseHistory, records, prEvents, lastEntry, parseRir, progressionHint, muscleSetsByWeek, attendance, trend, weekly, strengthIndex, templateSeries, buildReport, reportMarkdown, mdToHtml, toExport, fromExport, importInto, toCSV, merge, buildDemo, runTests };
+  /* Pour chaque séance : variation de perf de chaque exercice vs sa fois précédente (même variante),
+     agrégée par groupe musculaire principal. Calcul sur tout l'historique pour comparer au-delà de la période. */
+  function sessionDeltas(store) {
+    const last = {}, out = {};
+    for (const s of sessionsList(store, {})) {
+      const perGroup = {}, exs = [];
+      for (const e of s.entries) {
+        const p = entryPerfAt(store, s, e); if (!p) continue;
+        const vk = variantKey(e), prev = last[vk];
+        if (prev != null && prev > 0) {
+          const pct = p.v / prev - 1;
+          const mg = (e.muscleGroupsSnapshot && e.muscleGroupsSnapshot.length) ? e.muscleGroupsSnapshot : (((store.config || {}).exercises || {})[e.exerciseId] || {}).muscleGroups || [];
+          let prim = mg.filter((g) => g.role !== 'secondary').map((g) => g.group);
+          if (!prim.length) prim = mg.map((g) => g.group);
+          exs.push({ name: variantLabel(e) || e.exerciseNameSnapshot || '', pct });
+          for (const g of prim) { const a = perGroup[g] || (perGroup[g] = { sum: 0, n: 0 }); a.sum += pct; a.n++; }
+        }
+        last[vk] = p.v;
+      }
+      const groups = Object.keys(perGroup).map((g) => ({ group: g, pct: perGroup[g].sum / perGroup[g].n, n: perGroup[g].n })).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+      out[s.id] = { groups, exercises: exs.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)) };
+    }
+    return out;
+  }
+  return { GROUPS, EQUIPMENT, SET_TYPES, DAYS, ID_RE, CATALOG, catalogExercise, gamify, gamifyMuscles, RANKS, clone, uid, num, emptyStore, maybeReseed, PROGRAM_STAMP, defaultSettings, defaultExercises, defaultTemplates, normalizeConfig, dayStart, addDays, isoWd, weekStart, ymd, parseYmd, fmtNum, validateSet, isWork, setVolume, entryVolume, sessionVolume, sessionWorkSets, e1rm, topSet, bestE1rmOf, norm, planDay, weekPlan, planSwap, BASE_DEFAULTS, DEFAULT_VARIANTS, mkVariant, variantName, exVariants, findVariant, incrementFor, baseKg, loadOf, perfOf, rirFill, bestPerfOf, entryPerf, isAddedEntry, fatigueOf, entryPerfAt, softenDelta, levelOf, variantKey, variantLabel, sessionsList, exerciseHistory, records, prEvents, lastEntry, parseRir, progressionHint, muscleSetsByWeek, attendance, trend, weekly, strengthIndex, templateSeries, sessionDeltas, buildReport, reportMarkdown, mdToHtml, toExport, fromExport, importInto, toCSV, merge, buildDemo, runTests };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 </script>
@@ -3910,6 +3934,7 @@ function overview() {
 
   // 3. chaque séance : indice base 100 par type de séance (ou volume)
   const ts = C.templateSeries(S, range).sort((a, b) => (tplOrder[a.name] || 9) - (tplOrder[b.name] || 9));
+  const SD = C.sessionDeltas(S);
   const tm = ui.ovTpl === 'volume' ? 'volume' : 'perf';
   h += '<div class="card"><div class="card-h"><span class="ico">' + I.lift + '</span><h3>L’évolution de chaque séance</h3></div>' +
     '<div class="seg" role="group" aria-label="Mesure des séances" style="margin:0 0 10px">' + [['perf', 'Performance'], ['volume', 'Volume']].map(([k, l]) => '<button data-act="ovTpl" data-m="' + k + '" aria-pressed="' + (tm === k) + '">' + l + '</button>').join('') + '</div>' +
@@ -3920,7 +3945,7 @@ function overview() {
     const d = tm === 'perf' ? (L.length >= 2 && C.levelOf(L.map((x) => x.idx)) != null ? C.levelOf(L.map((x) => x.idx)) - 100 : null) : (L[0].volume && L.length >= 2 ? ((L[L.length - 1].volume - L[0].volume) / L[0].volume) * 100 : null);
     h += '<div class="tcard"><div class="mh">' + plate(col) + '<b>' + esc(g.name) + '</b><span class="tiny muted">' + L.length + ' séance' + (L.length > 1 ? 's' : '') + '</span><span class="mv ' + (enough && d > 2 ? 'ok-t' : enough && d < -2 ? 'warn-t' : 'muted') + '">' + (d == null ? '—' : signPct(d)) + '</span></div>' +
       '<div class="fig" id="ovT' + i + '" style="height:130px"><svg role="img" aria-label="' + (tm === 'perf' ? 'Indice de performance' : 'Volume') + ' des séances ' + esc(g.name) + '"></svg><div class="tip"></div></div>' + (L.length < 3 ? '<p class="tiny muted" style="margin:2px 0 0">Pas encore assez de séances pour parler de tendance.</p>' : '') + '</div>';
-    if (tm === 'perf') after.push(() => lineChart($('#ovT' + i), L.map((x) => ({ x: Date.parse(x.date), vals: { a: x.idx }, tip: '<b>' + esc(fmtDate(x.date)) + '</b><br>indice ' + esc(C.fmtNum(x.idx, 1)) + '<br>' + x.n + ' exercice' + (x.n > 1 ? 's' : '') + ' dans la moyenne · ' + x.nNow + ' fait' + (x.nNow > 1 ? 's' : '') + ' ce jour' })), [{ k: 'a', c: 'var(--p-' + col + ')' }], { mini: true, ref: 100, fmt: (v) => C.fmtNum(v, 0) }));
+    if (tm === 'perf') after.push(() => lineChart($('#ovT' + i), L.map((x) => ({ x: Date.parse(x.date), vals: { a: x.idx }, tip: '<b>' + esc(fmtDate(x.date)) + '</b><br>indice ' + esc(C.fmtNum(x.idx, 1)) + '<br>' + x.n + ' exercice' + (x.n > 1 ? 's' : '') + ' dans la moyenne · ' + x.nNow + ' fait' + (x.nNow > 1 ? 's' : '') + ' ce jour' + (SD[x.id] && SD[x.id].groups.length ? '<br><span style="display:inline-block;white-space:normal;max-width:220px">' + SD[x.id].groups.slice(0, 3).map((g) => '<span class="' + (g.pct >= 0.002 ? 'ok-t' : g.pct <= -0.002 ? 'bad-t' : 'muted') + '">' + esc(g.group) + ' ' + signPct(g.pct * 100) + '</span>').join(' · ') + '</span>' : '') })), [{ k: 'a', c: 'var(--p-' + col + ')' }], { mini: true, ref: 100, fmt: (v) => C.fmtNum(v, 0) }));
     else after.push(() => lineChart($('#ovT' + i), L.map((x) => ({ x: Date.parse(x.date), vals: { a: x.volume / 1000 }, tip: '<b>' + esc(fmtDate(x.date)) + '</b><br>' + esc(tonnes(x.volume)) + ' · ' + x.sets + ' séries' + (x.dur ? ' · ' + Math.round(x.dur / 60) + ' min' : '') })), [{ k: 'a', c: 'var(--p-' + col + ')' }], { mini: true, fmt: (v) => C.fmtNum(v, 1) + ' t' }));
   });
   h += '</div></div>';
